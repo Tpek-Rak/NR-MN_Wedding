@@ -2020,3 +2020,129 @@ body.is-locked {
   padding-top: 14px;
   border-top: 1.5px solid var(--paper-line);
 }
+
+/* Editor Tabs & Photo Cards */
+.editor-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid var(--paper-line);
+  padding-bottom: 10px;
+}
+
+.editor-tab {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--paper-line);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--paper-ink-dim);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.editor-tab.is-active {
+  background: var(--foil);
+  border-color: var(--foil);
+  color: #1a1e0c;
+  box-shadow: 0 3px 10px rgba(156, 113, 36, 0.28);
+}
+
+.editor-tab-pane {
+  display: none;
+}
+
+.editor-tab-pane.is-active {
+  display: block;
+}
+
+.ed-photos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.ed-photo-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e2d3b2;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.ed-photo-preview-wrap {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  background: #f5efe0;
+}
+
+.ed-photo-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ed-photo-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ed-photo-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--paper-ink);
+}
+
+.ed-photo-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ed-upload-btn,
+.ed-reset-photo-btn {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ed-photo-url {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #d2c19e;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: #faf8f3;
+  color: #3a3f28;
+  outline: none;
+}
+
+.ed-photo-url:focus {
+  border-color: var(--foil);
+  background: #ffffff;
+}
+
+@media (max-width: 540px) {
+  .ed-photo-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ed-photo-preview-wrap {
+    width: 100%;
+    height: 140px;
+  }
+}

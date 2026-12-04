@@ -9,13 +9,22 @@ export const renderCover = (containerEl, weddingData) => {
   const groomEn = weddingData.couple.groom.en;
   const brideEn = weddingData.couple.bride.en;
 
+  const coverDesktop = weddingData.photos?.coverBgDesktop || "/img/hero-1280.webp";
+  const coverMobile = weddingData.photos?.coverBgMobile || "/img/hero-m-1280.webp";
+  const mobileSrcset = coverMobile === "/img/hero-m-1280.webp"
+    ? "/img/hero-m-640.webp 640w, /img/hero-m-1280.webp 1280w"
+    : coverMobile;
+  const desktopSrcset = coverDesktop === "/img/hero-1280.webp"
+    ? "/img/hero-1280.webp 1280w"
+    : coverDesktop;
+
   containerEl.innerHTML = `
     <!-- Full-screen Hero Cover Merged -->
     <div class="cover" id="cover">
       <!-- Background Picture -->
       <picture class="cover__bg" aria-hidden="true">
-        <source media="(max-aspect-ratio: 1/1)" srcset="/img/hero-m-640.webp 640w, /img/hero-m-1280.webp 1280w" sizes="100vw" />
-        <img src="/img/hero-1280.webp" srcset="/img/hero-1280.webp 1280w" sizes="100vw" alt="${groomKm} & ${brideKm}" />
+        <source id="cover-bg-mobile-src" media="(max-aspect-ratio: 1/1)" srcset="${mobileSrcset}" sizes="100vw" />
+        <img id="cover-bg-desktop-img" src="${coverDesktop}" srcset="${desktopSrcset}" sizes="100vw" alt="${groomKm} & ${brideKm}" />
       </picture>
       <div class="cover__shade" aria-hidden="true"></div>
 

@@ -9,9 +9,34 @@ import { setMusicActive, getMusicActive, playWaterDropSound } from "./audio.js";
 
 let currentLang = "km";
 let lenis = null;
+const DRAFT_STORAGE_KEY = "khmer_wedding_live_draft_v1";
+const defaultWeddingData = JSON.parse(JSON.stringify(weddingData));
+
+function loadSavedDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.couple) Object.assign(weddingData.couple, saved.couple);
+    if (saved.families) Object.assign(weddingData.families, saved.families);
+    if (saved.lunar) Object.assign(weddingData.lunar, saved.lunar);
+    if (saved.solarDate) Object.assign(weddingData.solarDate, saved.solarDate);
+    if (saved.venue) Object.assign(weddingData.venue, saved.venue);
+    if (saved.gift?.accounts?.[0] && weddingData.gift?.accounts?.[0]) {
+      Object.assign(weddingData.gift.accounts[0], saved.gift.accounts[0]);
+    }
+    if (saved.photos) {
+      weddingData.photos = { ...(weddingData.photos || {}), ...saved.photos };
+    }
+  } catch {
+    // Ignore malformed draft
+  }
+}
 
 // Initialize when DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
+  loadSavedDraft();
+
   // 1. Inject Decorative Dividers
   const divElements = [
     "words-div",
@@ -67,7 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // 11. Setup Visual Editor Modal
   setupEditorModal();
 
-  // 12. Update Initial Translations
+  // 12. Sync Wedding Data (texts & photos) and Initial Translations
+  syncWeddingDataToDOM();
   updateTranslations();
 });
 
@@ -451,12 +477,179 @@ function applyGuestPersonalization() {
 }
 
 // --------------------------------------------------------------------------
-// Visual Text Editor & Tweaks Modal
+// Sync Wedding Data (Texts + Photos) to DOM
 // --------------------------------------------------------------------------
+function syncWeddingDataToDOM() {
+  const photos = weddingData.photos || {};
+
+  // Gate Background
+  const gateMobSrc = document.getElementById("gate-bg-mobile-src");
+  const gateDeskImg = document.getElementById("gate-bg-desktop-img");
+  if (gateMobSrc) {
+    const mob = photos.gateBgMobile || "/img/words-1280.webp";
+    gateMobSrc.srcset = mob === "/img/words-1280.webp"
+      ? "/img/words-640.webp 640w, /img/words-1280.webp 1280w"
+      : mob;
+  }
+  if (gateDeskImg) {
+    const desk = photos.gateBgDesktop || "/img/cozy-1280.webp";
+    gateDeskImg.src = desk;
+    gateDeskImg.srcset = desk === "/img/cozy-1280.webp" ? "/img/cozy-1280.webp 1280w" : desk;
+  }
+
+  // Cover Background (if already mounted)
+  const coverMobSrc = document.getElementById("cover-bg-mobile-src");
+  const coverDeskImg = document.getElementById("cover-bg-desktop-img");
+  if (coverMobSrc) {
+    const mob = photos.coverBgMobile || "/img/hero-m-1280.webp";
+    coverMobSrc.srcset = mob === "/img/hero-m-1280.webp"
+      ? "/img/hero-m-640.webp 640w, /img/hero-m-1280.webp 1280w"
+      : mob;
+  }
+  if (coverDeskImg) {
+    const desk = photos.coverBgDesktop || "/img/hero-1280.webp";
+    coverDeskImg.src = desk;
+    coverDeskImg.srcset = desk === "/img/hero-1280.webp" ? "/img/hero-1280.webp 1280w" : desk;
+  }
+
+  // Chapter Photos
+  const setImgSrc = (id, src) => {
+    const el = document.getElementById(id);
+    if (el && src) el.src = src;
+  };
+  setImgSrc("photo-words-arch", photos.wordsArch);
+  setImgSrc("photo-groom", photos.groom);
+  setImgSrc("photo-bride", photos.bride);
+  setImgSrc("photo-pond", photos.pond);
+  setImgSrc("photo-qr-aba", photos.qrCode);
+
+  const dlQrBtn = document.getElementById("download-qr-btn");
+  if (dlQrBtn && photos.qrCode) {
+    dlQrBtn.href = photos.qrCode;
+  }
+
+  // Couple & Parents Texts
+  const gf = weddingData.families.groom.father.km;
+  const gm = weddingData.families.groom.mother.km;
+  const bf = weddingData.families.bride.father.km;
+  const bm = weddingData.families.bride.mother.km;
+  const groomParentsHtml = `${gf}<br />និង${gm}`;
+  const brideParentsHtml = `${bf}<br />និង${bm}`;
+
+  const wgp = document.getElementById("words-groom-parents");
+  const wbp = document.getElementById("words-bride-parents");
+  const cgp = document.getElementById("couple-groom-parents");
+  const cbp = document.getElementById("couple-bride-parents");
+  if (wgp) wgp.innerHTML = groomParentsHtml;
+  if (wbp) wbp.innerHTML = brideParentsHtml;
+  if (cgp) cgp.innerHTML = groomParentsHtml;
+  if (cbp) cbp.innerHTML = brideParentsHtml;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) el.textContent = val;
+  };
+  setText("couple-groom-km", weddingData.couple.groom.km);
+  setText("couple-groom-en", weddingData.couple.groom.en);
+  setText("couple-bride-km", weddingData.couple.bride.km);
+  setText("couple-bride-en", weddingData.couple.bride.en);
+  setText("pond-couple-names", `${weddingData.couple.groom.km} & ${weddingData.couple.bride.km}`);
+
+  // Venue Name & Map sync
+  if (weddingData.venue?.name?.km) {
+    i18n.km.venueName = weddingData.venue.name.km;
+  }
+  const mapLinkEl = document.getElementById("venue-map-link");
+  if (mapLinkEl && weddingData.venue?.mapsDirectUrl) {
+    mapLinkEl.href = weddingData.venue.mapsDirectUrl;
+  }
+  const mapIframeEl = document.getElementById("venue-map-iframe");
+  if (mapIframeEl && weddingData.venue?.mapsUrl) {
+    mapIframeEl.src = weddingData.venue.mapsUrl;
+  }
+
+  // Gift Account details
+  const acc = weddingData.gift?.accounts?.[0];
+  if (acc) {
+    setText("gift-acc-name", acc.name);
+    setText("gift-khr-num", acc.khrAccount);
+    setText("gift-usd-num", acc.usdAccount);
+  }
+}
+
+function saveDraftToStorage() {
+  try {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+      couple: weddingData.couple,
+      families: weddingData.families,
+      lunar: weddingData.lunar,
+      solarDate: weddingData.solarDate,
+      venue: weddingData.venue,
+      gift: weddingData.gift,
+      photos: weddingData.photos
+    }));
+  } catch {
+    showToast("រូបភាពមានទំហំធំពេកសម្រាប់រក្សាទុកក្នុង Browser (បានអនុវត្តលើអេក្រង់)");
+  }
+}
+
+function compressImageFile(file, maxDim = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const webp = canvas.toDataURL("image/webp", 0.86);
+        resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.86));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function escapeAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+// --------------------------------------------------------------------------
+// Visual Text & Photo Editor Modal
+// --------------------------------------------------------------------------
+const PHOTO_SLOTS = [
+  { key: "coverBgDesktop", label: "រូបភាពគម្របធំ - កុំព្យូទ័រ (Cover Desktop)", maxDim: 1400 },
+  { key: "coverBgMobile", label: "រូបភាពគម្របធំ - ទូរស័ព្ទ (Cover Mobile)", maxDim: 1200 },
+  { key: "gateBgDesktop", label: "រូបភាពស្រោមសំបុត្រ - កុំព្យូទ័រ (Gate Desktop)", maxDim: 1400 },
+  { key: "gateBgMobile", label: "រូបភាពស្រោមសំបុត្រ - ទូរស័ព្ទ (Gate Mobile)", maxDim: 1200 },
+  { key: "wordsArch", label: "រូបភាពស៊ុមកោង - សេចក្តីអញ្ជើញ (Words Arch)", maxDim: 900 },
+  { key: "groom", label: "រូបភាពកូនកំលោះ (Groom Portrait)", maxDim: 900 },
+  { key: "bride", label: "រូបភាពកូនក្រមុំ (Bride Portrait)", maxDim: 900 },
+  { key: "pond", label: "រូបភាពស្រះផ្កាឈូក (Candlelight Pond)", maxDim: 1280 },
+  { key: "qrCode", label: "រូបភាព ABA KHQR (Gift QR Card)", maxDim: 900 }
+];
+
 function setupEditorModal() {
   const openBtn = document.getElementById("open-editor-btn");
   const params = new URLSearchParams(window.location.search);
   const autoOpen = params.get("edit") === "1" || params.get("editor") === "true";
+
+  const photos = weddingData.photos || {};
 
   // Create Editor Modal DOM
   const modal = document.createElement("div");
@@ -466,103 +659,157 @@ function setupEditorModal() {
     <div class="editor-backdrop"></div>
     <div class="editor-panel" role="dialog" aria-labelledby="editor-title">
       <div class="editor-header">
-        <h3 id="editor-title">🛠️ កែសម្រួលអត្ថបទ & ព័ត៌មានធៀប (Live Editor)</h3>
+        <h3 id="editor-title">🛠️ កែសម្រួលអត្ថបទ & រូបភាព (Live Editor)</h3>
         <button class="editor-close" type="button" aria-label="Close Editor">&times;</button>
       </div>
       <p class="editor-hint">
-        អ្នកអាចសាកល្បងកែប្រែព័ត៌មានខាងក្រោមដើម្បីមើលការផ្លាស់ប្តូរផ្ទាល់លើអេក្រង់។ ដើម្បីរក្សាទុកជាអចិន្ត្រៃយ៍ សូមចុចប៊ូតុង "ចម្លងកូដ wedding.js" រួច Paste ចូលក្នុងឯកសារ <code>src/data/wedding.js</code>។
+        អ្នកអាចកែប្រែអត្ថបទ និងផ្លាស់ប្តូររូបភាពដោយផ្ទាល់លើអេក្រង់។ ដើម្បីរក្សាទុកជាអចិន្ត្រៃយ៍លើគេហទំព័រ សូមចុច "ទាញយក wedding.js" រួចជំនួសឯកសារ <code>src/data/wedding.js</code>។
       </p>
 
+      <div class="editor-tabs" role="tablist">
+        <button type="button" class="editor-tab is-active" data-ed-tab="text" role="tab" aria-selected="true">
+          📝 អត្ថបទ &amp; ព័ត៌មាន (Text)
+        </button>
+        <button type="button" class="editor-tab" data-ed-tab="photos" role="tab" aria-selected="false">
+          🖼️ រូបភាព (Photos)
+        </button>
+      </div>
+
       <form id="editor-form" class="editor-form">
-        <div class="editor-section">
-          <h4>👤 ព័ត៌មានកូនកំលោះ & កូនក្រមុំ</h4>
-          <div class="ed-grid">
-            <label>
-              <span>ឈ្មោះកូនកំលោះ (ខ្មែរ)</span>
-              <input type="text" id="ed-groom-km" value="${weddingData.couple.groom.km}" />
-            </label>
-            <label>
-              <span>Groom Name (English)</span>
-              <input type="text" id="ed-groom-en" value="${weddingData.couple.groom.en}" />
-            </label>
-            <label>
-              <span>ឈ្មោះកូនក្រមុំ (ខ្មែរ)</span>
-              <input type="text" id="ed-bride-km" value="${weddingData.couple.bride.km}" />
-            </label>
-            <label>
-              <span>Bride Name (English)</span>
-              <input type="text" id="ed-bride-en" value="${weddingData.couple.bride.en}" />
-            </label>
+        <!-- TAB 1: TEXT & INFO -->
+        <div class="editor-tab-pane is-active" data-ed-pane="text">
+          <div class="editor-section">
+            <h4>👤 ព័ត៌មានកូនកំលោះ &amp; កូនក្រមុំ</h4>
+            <div class="ed-grid">
+              <label>
+                <span>ឈ្មោះកូនកំលោះ (ខ្មែរ)</span>
+                <input type="text" id="ed-groom-km" value="${escapeAttr(weddingData.couple.groom.km)}" />
+              </label>
+              <label>
+                <span>Groom Name (English)</span>
+                <input type="text" id="ed-groom-en" value="${escapeAttr(weddingData.couple.groom.en)}" />
+              </label>
+              <label>
+                <span>ឈ្មោះកូនក្រមុំ (ខ្មែរ)</span>
+                <input type="text" id="ed-bride-km" value="${escapeAttr(weddingData.couple.bride.km)}" />
+              </label>
+              <label>
+                <span>Bride Name (English)</span>
+                <input type="text" id="ed-bride-en" value="${escapeAttr(weddingData.couple.bride.en)}" />
+              </label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h4>👨‍👩‍👧‍👦 មាតាបិតាទាំងសងខាង</h4>
+            <div class="ed-grid">
+              <label>
+                <span>ឪពុកកូនកំលោះ</span>
+                <input type="text" id="ed-gf" value="${escapeAttr(weddingData.families.groom.father.km)}" />
+              </label>
+              <label>
+                <span>ម្តាយកូនកំលោះ</span>
+                <input type="text" id="ed-gm" value="${escapeAttr(weddingData.families.groom.mother.km)}" />
+              </label>
+              <label>
+                <span>ឪពុកកូនក្រមុំ</span>
+                <input type="text" id="ed-bf" value="${escapeAttr(weddingData.families.bride.father.km)}" />
+              </label>
+              <label>
+                <span>ម្តាយកូនក្រមុំ</span>
+                <input type="text" id="ed-bm" value="${escapeAttr(weddingData.families.bride.mother.km)}" />
+              </label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h4>📅 កាលបរិច្ឆេទ &amp; ទីតាំង</h4>
+            <div class="ed-grid">
+              <label style="grid-column: 1 / -1;">
+                <span>កាលបរិច្ឆេទពុទ្ធសករាជ (Lunar)</span>
+                <input type="text" id="ed-lunar" value="${escapeAttr(weddingData.lunar.km)}" />
+              </label>
+              <label>
+                <span>កាលបរិច្ឆេទសូរិយគតិ (Solar)</span>
+                <input type="text" id="ed-solar" value="${escapeAttr(weddingData.solarDate.km)}" />
+              </label>
+              <label>
+                <span>ឈ្មោះទីតាំង / អាគារ</span>
+                <input type="text" id="ed-venue" value="${escapeAttr(weddingData.venue.name.km)}" />
+              </label>
+              <label style="grid-column: 1 / -1;">
+                <span>តំណភ្ជាប់ Google Maps (Map Link)</span>
+                <input type="url" id="ed-map-link" value="${escapeAttr(weddingData.venue.mapsDirectUrl)}" />
+              </label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h4>💳 គណនី ABA KHQR</h4>
+            <div class="ed-grid">
+              <label>
+                <span>ឈ្មោះម្ចាស់គណនី</span>
+                <input type="text" id="ed-acc-name" value="${escapeAttr(weddingData.gift.accounts[0].name)}" />
+              </label>
+              <label>
+                <span>លេខគណនី KHR (៛)</span>
+                <input type="text" id="ed-khr" value="${escapeAttr(weddingData.gift.accounts[0].khrAccount)}" />
+              </label>
+              <label>
+                <span>លេខគណនី USD ($)</span>
+                <input type="text" id="ed-usd" value="${escapeAttr(weddingData.gift.accounts[0].usdAccount)}" />
+              </label>
+            </div>
           </div>
         </div>
 
-        <div class="editor-section">
-          <h4>👨‍👩‍👧‍👦 មាតាបិតាទាំងសងខាង</h4>
-          <div class="ed-grid">
-            <label>
-              <span>ឪពុកកូនកំលោះ</span>
-              <input type="text" id="ed-gf" value="${weddingData.families.groom.father.km}" />
-            </label>
-            <label>
-              <span>ម្តាយកូនកំលោះ</span>
-              <input type="text" id="ed-gm" value="${weddingData.families.groom.mother.km}" />
-            </label>
-            <label>
-              <span>ឪពុកកូនក្រមុំ</span>
-              <input type="text" id="ed-bf" value="${weddingData.families.bride.father.km}" />
-            </label>
-            <label>
-              <span>ម្តាយកូនក្រមុំ</span>
-              <input type="text" id="ed-bm" value="${weddingData.families.bride.mother.km}" />
-            </label>
-          </div>
-        </div>
-
-        <div class="editor-section">
-          <h4>📅 កាលបរិច្ឆេទ & ទីតាំង</h4>
-          <div class="ed-grid">
-            <label style="grid-column: 1 / -1;">
-              <span>កាលបរិច្ឆេទពុទ្ធសករាជ (Lunar)</span>
-              <input type="text" id="ed-lunar" value="${weddingData.lunar.km}" />
-            </label>
-            <label>
-              <span>កាលបរិច្ឆេទសូរិយគតិ (Solar)</span>
-              <input type="text" id="ed-solar" value="${weddingData.solarDate.km}" />
-            </label>
-            <label>
-              <span>ឈ្មោះទីតាំង / អាគារ</span>
-              <input type="text" id="ed-venue" value="${weddingData.venue.name.km}" />
-            </label>
-          </div>
-        </div>
-
-        <div class="editor-section">
-          <h4>💳 គណនី ABA KHQR</h4>
-          <div class="ed-grid">
-            <label>
-              <span>ឈ្មោះម្ចាស់គណនី</span>
-              <input type="text" id="ed-acc-name" value="${weddingData.gift.accounts[0].name}" />
-            </label>
-            <label>
-              <span>លេខគណនី KHR (៛)</span>
-              <input type="text" id="ed-khr" value="${weddingData.gift.accounts[0].khrAccount}" />
-            </label>
-            <label>
-              <span>លេខគណនី USD ($)</span>
-              <input type="text" id="ed-usd" value="${weddingData.gift.accounts[0].usdAccount}" />
-            </label>
+        <!-- TAB 2: PHOTOS -->
+        <div class="editor-tab-pane" data-ed-pane="photos">
+          <div class="editor-section">
+            <h4>🖼️ ផ្លាស់ប្តូររូបភាពលើធៀប (Upload ឬ បញ្ចូល URL)</h4>
+            <div class="ed-photos-grid">
+              ${PHOTO_SLOTS.map((slot) => {
+                const currentVal = photos[slot.key] || "";
+                return `
+                  <div class="ed-photo-card" data-photo-key="${slot.key}">
+                    <div class="ed-photo-preview-wrap">
+                      <img src="${escapeAttr(currentVal)}" alt="${escapeAttr(slot.label)}" class="ed-photo-thumb" id="ed-thumb-${slot.key}" />
+                    </div>
+                    <div class="ed-photo-meta">
+                      <div class="ed-photo-title">${slot.label}</div>
+                      <div class="ed-photo-controls">
+                        <label class="btn btn--secondary ed-upload-btn">
+                          📁 ជ្រើសរូបភាព
+                          <input type="file" accept="image/*" class="ed-file-input" data-photo-key="${slot.key}" hidden />
+                        </label>
+                        <button type="button" class="btn btn--secondary ed-reset-photo-btn" data-photo-key="${slot.key}" title="ត្រឡប់ទៅរូបដើម">
+                          ↺ ដើម
+                        </button>
+                      </div>
+                      <input type="text" class="ed-photo-url" id="ed-photo-url-${slot.key}" data-photo-key="${slot.key}" value="${escapeAttr(currentVal)}" placeholder="/img/... ឬ https://..." />
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
           </div>
         </div>
 
         <div class="editor-actions">
           <button type="submit" class="btn btn--primary">
-            ✨ មើលការផ្លាស់ប្តូរភ្លាមៗ (Apply Live)
+            ✨ អនុវត្ត &amp; មើលផ្ទាល់ (Apply Live)
+          </button>
+          <button type="button" id="download-config-btn" class="btn btn--secondary">
+            📥 ទាញយក wedding.js
           </button>
           <button type="button" id="copy-config-btn" class="btn btn--secondary">
-            📋 ចម្លងកូដ wedding.js (Copy Config)
+            📋 ចម្លងកូដ wedding.js
+          </button>
+          <button type="button" id="reset-all-btn" class="btn btn--secondary">
+            🔄 ត្រឡប់ទៅដើម
           </button>
           <a href="/guest-links.html" class="btn btn--secondary" target="_blank">
-            📑 បើកទំព័រគ្រប់គ្រងបញ្ជីភ្ញៀវ (Guest Links)
+            📑 បញ្ជីភ្ញៀវ (Guest Links)
           </a>
         </div>
       </form>
@@ -582,6 +829,68 @@ function setupEditorModal() {
 
   if (autoOpen) toggleModal(true);
 
+  // Tab switching
+  const tabBtns = modal.querySelectorAll(".editor-tab");
+  const tabPanes = modal.querySelectorAll(".editor-tab-pane");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.edTab;
+      tabBtns.forEach((b) => {
+        const active = b.dataset.edTab === target;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      tabPanes.forEach((p) => {
+        p.classList.toggle("is-active", p.dataset.edPane === target);
+      });
+    });
+  });
+
+  // Photo upload & URL preview handlers
+  modal.querySelectorAll(".ed-file-input").forEach((input) => {
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const key = input.dataset.photoKey;
+      const slot = PHOTO_SLOTS.find((s) => s.key === key);
+      try {
+        showToast("កំពុងរៀបចំរូបភាព...");
+        const dataUrl = await compressImageFile(file, slot?.maxDim || 1200);
+        const urlInput = document.getElementById(`ed-photo-url-${key}`);
+        const thumb = document.getElementById(`ed-thumb-${key}`);
+        if (urlInput) urlInput.value = dataUrl;
+        if (thumb) thumb.src = dataUrl;
+        showToast("បានផ្ទុករូបភាពរួចរាល់! សូមចុច 'អនុវត្ត & មើលផ្ទាល់'");
+      } catch (err) {
+        console.error(err);
+        showToast("មិនអាចបើករូបភាពនេះបានទេ!");
+      }
+      input.value = "";
+    });
+  });
+
+  modal.querySelectorAll(".ed-photo-url").forEach((urlInput) => {
+    urlInput.addEventListener("input", () => {
+      const key = urlInput.dataset.photoKey;
+      const thumb = document.getElementById(`ed-thumb-${key}`);
+      if (thumb && urlInput.value.trim()) {
+        thumb.src = urlInput.value.trim();
+      }
+    });
+  });
+
+  modal.querySelectorAll(".ed-reset-photo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.photoKey;
+      const defVal = defaultWeddingData.photos?.[key] || "";
+      const urlInput = document.getElementById(`ed-photo-url-${key}`);
+      const thumb = document.getElementById(`ed-thumb-${key}`);
+      if (urlInput) urlInput.value = defVal;
+      if (thumb) thumb.src = defVal;
+      showToast("បានត្រឡប់ទៅរូបភាពដើម!");
+    });
+  });
+
   // Handle Form Submit
   const form = document.getElementById("editor-form");
   form.addEventListener("submit", (e) => {
@@ -599,15 +908,34 @@ function setupEditorModal() {
     weddingData.lunar.km = document.getElementById("ed-lunar").value;
     weddingData.solarDate.km = document.getElementById("ed-solar").value;
     weddingData.venue.name.km = document.getElementById("ed-venue").value;
+    const mapLinkVal = document.getElementById("ed-map-link")?.value.trim();
+    if (mapLinkVal) {
+      weddingData.venue.mapsDirectUrl = mapLinkVal;
+    }
 
     weddingData.gift.accounts[0].name = document.getElementById("ed-acc-name").value;
     weddingData.gift.accounts[0].khrAccount = document.getElementById("ed-khr").value;
     weddingData.gift.accounts[0].usdAccount = document.getElementById("ed-usd").value;
 
-    // Refresh views
+    // Update photos
+    weddingData.photos = weddingData.photos || {};
+    PHOTO_SLOTS.forEach((slot) => {
+      const val = document.getElementById(`ed-photo-url-${slot.key}`)?.value.trim();
+      if (val) weddingData.photos[slot.key] = val;
+    });
+    if (weddingData.photos.qrCode && weddingData.gift?.accounts?.[0]) {
+      weddingData.gift.accounts[0].qrImage = weddingData.photos.qrCode;
+    }
+
+    // Save draft & refresh views
+    saveDraftToStorage();
+    syncWeddingDataToDOM();
     updateTranslations();
-    renderCover(document.getElementById("cover-mount"), weddingData);
-    showToast("បានអនុវត្តការកែប្រែដោយជោគជ័យ!");
+    const coverMount = document.getElementById("cover-mount");
+    if (coverMount && coverMount.innerHTML.trim() !== "") {
+      renderCover(coverMount, weddingData);
+    }
+    showToast("បានអនុវត្តការកែប្រែអត្ថបទ & រូបភាពដោយជោគជ័យ!");
     toggleModal(false);
   });
 
@@ -619,6 +947,31 @@ function setupEditorModal() {
       navigator.clipboard.writeText(code).then(() => {
         showToast("បានចម្លងកូដរួចរាល់! សូម Paste ចូលក្នុង src/data/wedding.js");
       });
+    });
+  }
+
+  // Handle Download wedding.js Button
+  const downloadConfigBtn = document.getElementById("download-config-btn");
+  if (downloadConfigBtn) {
+    downloadConfigBtn.addEventListener("click", () => {
+      const code = `export const weddingData = ${JSON.stringify(weddingData, null, 2)};\n`;
+      const blob = new Blob([code], { type: "application/javascript;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute("download", "wedding.js");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("បានទាញយកឯកសារ wedding.js រួចរាល់!");
+    });
+  }
+
+  // Handle Reset All Button
+  const resetAllBtn = document.getElementById("reset-all-btn");
+  if (resetAllBtn) {
+    resetAllBtn.addEventListener("click", () => {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      window.location.reload();
     });
   }
 }

@@ -59,10 +59,10 @@ export const weddingData = {
       km: "រាជធានីភ្នំពេញ ព្រះរាជាណាចក្រកម្ពុជា",
       en: "Phnom Penh, Kingdom of Cambodia"
     },
-    lat: 11.5564,
-    lng: 104.9282,
-    mapsUrl: "https://maps.google.com/maps?q=11.5564,104.9282&output=embed",
-    mapsDirectUrl: "https://www.google.com/maps/search/?api=1&query=11.5564,104.9282",
+    lat: 12.6953093,
+    lng: 104.8948619,
+    mapsUrl: "https://maps.google.com/maps?q=12.6953093,104.8948619&output=embed",
+    mapsDirectUrl: "https://maps.app.goo.gl/r6xf1vD45891BAkJ7",
     note: {
       km: "សូមអរគុណចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តមរបស់លោកអ្នក!",
       en: "Thank you for gracing our celebration with your esteemed presence!"
@@ -140,6 +140,17 @@ export const weddingData = {
         qrImage: "/img/qr-aba.png"
       }
     ]
+  },
+  photos: {
+    gateBgDesktop: "/img/cozy-1280.webp",
+    gateBgMobile: "/img/words-1280.webp",
+    coverBgDesktop: "/img/hero-1280.webp",
+    coverBgMobile: "/img/hero-m-1280.webp",
+    wordsArch: "/img/cozy-640.webp",
+    groom: "/img/words-640.webp",
+    bride: "/img/cozy-640.webp",
+    pond: "/img/pond-1280.webp",
+    qrCode: "/img/qr-aba.png"
   },
   music: "/audio/music.mp3"
 };
