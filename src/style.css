@@ -64,8 +64,28 @@ body {
   background-color: var(--bg-dark);
   color: var(--paper);
   overflow-x: hidden;
+  position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Khmer Kbach Damask Background Layer */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url(/tex/bg-kbach.webp);
+  background-repeat: repeat;
+  background-size: 380px auto;
+  opacity: 0.16;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 body.is-locked {
