@@ -9,7 +9,7 @@ import { setMusicActive, getMusicActive, playWaterDropSound } from "./audio.js";
 
 let currentLang = "km";
 let lenis = null;
-const DRAFT_STORAGE_KEY = "khmer_wedding_live_draft_v1";
+const DRAFT_STORAGE_KEY = "khmer_wedding_live_draft_v2";
 const defaultWeddingData = JSON.parse(JSON.stringify(weddingData));
 
 function loadSavedDraft() {
@@ -462,9 +462,9 @@ function syncWeddingDataToDOM() {
   const gateMobSrc = document.getElementById("gate-bg-mobile-src");
   const gateDeskImg = document.getElementById("gate-bg-desktop-img");
   if (gateMobSrc) {
-    const mob = photos.gateBgMobile || "/img/words-1280.webp";
-    gateMobSrc.srcset = mob === "/img/words-1280.webp"
-      ? "/img/words-640.webp 640w, /img/words-1280.webp 1280w"
+    const mob = photos.gateBgMobile || "/img/gate-m-1280.webp";
+    gateMobSrc.srcset = mob === "/img/gate-m-1280.webp"
+      ? "/img/gate-m-640.webp 640w, /img/gate-m-1280.webp 1280w"
       : mob;
   }
   if (gateDeskImg) {

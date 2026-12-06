@@ -130,12 +130,12 @@ export const weddingData = {
   ],
   photos: {
     gateBgDesktop: "/img/cozy-1280.webp",
-    gateBgMobile: "/img/words-1280.webp",
+    gateBgMobile: "/img/gate-m-1280.webp",
     coverBgDesktop: "/img/hero-1280.webp",
     coverBgMobile: "/img/hero-m-1280.webp",
     wordsArch: "/img/cozy-640.webp",
-    groom: "/img/words-640.webp",
-    bride: "/img/cozy-640.webp",
+    groom: "/img/groom-640.webp",
+    bride: "/img/bride-640.webp",
     pond: "/img/pond-1280.webp"
   },
   music: "/audio/music.mp3"
