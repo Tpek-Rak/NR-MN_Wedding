@@ -128,19 +128,6 @@ export const weddingData = {
       captionEn: "Hand in hand, stepping into marriage to love and cherish forever."
     }
   ],
-  gift: {
-    noteKm: "វត្តមានដ៏ថ្លៃថ្លារបស់លោកអ្នក គឺជាកាដូដ៏មានតម្លៃបំផុតសម្រាប់ពួកយើង។ ប្រសិនបើលោកអ្នកមានបំណងផ្ញើចំណងដៃជាឌីជីថល លោកអ្នកអាចស្កេន KHQR ខាងក្រោមបាន៖",
-    noteEn: "Your presence is the most cherished blessing to our new journey. If you wish to send a digital wedding gift, you may scan the KHQR below:",
-    accounts: [
-      {
-        name: "SOKUNNORAK HONG",
-        khrAccount: "004 141 743",
-        usdAccount: "002 561 197",
-        bank: "ABA Bank (KHQR)",
-        qrImage: "/img/qr-aba.png"
-      }
-    ]
-  },
   photos: {
     gateBgDesktop: "/img/cozy-1280.webp",
     gateBgMobile: "/img/words-1280.webp",
@@ -149,8 +136,7 @@ export const weddingData = {
     wordsArch: "/img/cozy-640.webp",
     groom: "/img/words-640.webp",
     bride: "/img/cozy-640.webp",
-    pond: "/img/pond-1280.webp",
-    qrCode: "/img/qr-aba.png"
+    pond: "/img/pond-1280.webp"
   },
   music: "/audio/music.mp3"
 };

@@ -170,8 +170,8 @@ const fadeVolume = (audioEl, targetVol, callback) => {
   const startVol = audioEl.volume;
   const startTime = performance.now();
   const step = (now) => {
-    const progress = Math.min(1, (now - startTime) / 1200);
-    audioEl.volume = startVol + (targetVol - startVol) * progress;
+    const progress = Math.max(0, Math.min(1, (now - startTime) / 1200));
+    audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * progress));
     if (progress < 1) {
       requestAnimationFrame(step);
     } else if (callback) {

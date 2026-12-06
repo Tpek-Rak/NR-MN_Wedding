@@ -22,9 +22,6 @@ function loadSavedDraft() {
     if (saved.lunar) Object.assign(weddingData.lunar, saved.lunar);
     if (saved.solarDate) Object.assign(weddingData.solarDate, saved.solarDate);
     if (saved.venue) Object.assign(weddingData.venue, saved.venue);
-    if (saved.gift?.accounts?.[0] && weddingData.gift?.accounts?.[0]) {
-      Object.assign(weddingData.gift.accounts[0], saved.gift.accounts[0]);
-    }
     if (saved.photos) {
       weddingData.photos = { ...(weddingData.photos || {}), ...saved.photos };
     }
@@ -43,8 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "couple-div",
     "prog-div",
     "story-div",
-    "venue-div",
-    "gift-div"
+    "venue-div"
   ];
   divElements.forEach((id) => {
     const el = document.getElementById(id);
@@ -378,28 +374,8 @@ function updateTranslations() {
   }
 }
 
-// Action Buttons: Toast, Copy Account, Save Calendar .ics, Share
+// Action Buttons: Toast, Save Calendar .ics, Share
 function setupActionButtons() {
-  const khrBtn = document.getElementById("copy-khr-btn");
-  if (khrBtn) {
-    khrBtn.addEventListener("click", () => {
-      const acc = weddingData.gift.accounts[0].khrAccount.replace(/\s+/g, "");
-      navigator.clipboard.writeText(acc).then(() => {
-        showToast(currentLang === "km" ? `បានចម្លងលេខគណនី KHR (${weddingData.gift.accounts[0].khrAccount})!` : `KHR account copied (${acc})!`);
-      });
-    });
-  }
-
-  const usdBtn = document.getElementById("copy-usd-btn");
-  if (usdBtn) {
-    usdBtn.addEventListener("click", () => {
-      const acc = weddingData.gift.accounts[0].usdAccount.replace(/\s+/g, "");
-      navigator.clipboard.writeText(acc).then(() => {
-        showToast(currentLang === "km" ? `បានចម្លងលេខគណនី USD (${weddingData.gift.accounts[0].usdAccount})!` : `USD account copied (${acc})!`);
-      });
-    });
-  }
-
   const icsBtn = document.getElementById("ics-btn");
   if (icsBtn) {
     icsBtn.addEventListener("click", downloadIcsFile);
@@ -521,12 +497,6 @@ function syncWeddingDataToDOM() {
   setImgSrc("photo-groom", photos.groom);
   setImgSrc("photo-bride", photos.bride);
   setImgSrc("photo-pond", photos.pond);
-  setImgSrc("photo-qr-aba", photos.qrCode);
-
-  const dlQrBtn = document.getElementById("download-qr-btn");
-  if (dlQrBtn && photos.qrCode) {
-    dlQrBtn.href = photos.qrCode;
-  }
 
   // Couple & Parents Texts
   const gf = weddingData.families.groom.father.km;
@@ -567,14 +537,6 @@ function syncWeddingDataToDOM() {
   if (mapIframeEl && weddingData.venue?.mapsUrl) {
     mapIframeEl.src = weddingData.venue.mapsUrl;
   }
-
-  // Gift Account details
-  const acc = weddingData.gift?.accounts?.[0];
-  if (acc) {
-    setText("gift-acc-name", acc.name);
-    setText("gift-khr-num", acc.khrAccount);
-    setText("gift-usd-num", acc.usdAccount);
-  }
 }
 
 function saveDraftToStorage() {
@@ -585,7 +547,6 @@ function saveDraftToStorage() {
       lunar: weddingData.lunar,
       solarDate: weddingData.solarDate,
       venue: weddingData.venue,
-      gift: weddingData.gift,
       photos: weddingData.photos
     }));
   } catch {
@@ -640,8 +601,7 @@ const PHOTO_SLOTS = [
   { key: "wordsArch", label: "រូបភាពស៊ុមកោង - សេចក្តីអញ្ជើញ (Words Arch)", maxDim: 900 },
   { key: "groom", label: "រូបភាពកូនកំលោះ (Groom Portrait)", maxDim: 900 },
   { key: "bride", label: "រូបភាពកូនក្រមុំ (Bride Portrait)", maxDim: 900 },
-  { key: "pond", label: "រូបភាពស្រះផ្កាឈូក (Candlelight Pond)", maxDim: 1280 },
-  { key: "qrCode", label: "រូបភាព ABA KHQR (Gift QR Card)", maxDim: 900 }
+  { key: "pond", label: "រូបភាពស្រះផ្កាឈូក (Candlelight Pond)", maxDim: 1280 }
 ];
 
 function setupEditorModal() {
@@ -740,24 +700,6 @@ function setupEditorModal() {
               <label style="grid-column: 1 / -1;">
                 <span>តំណភ្ជាប់ Google Maps (Map Link)</span>
                 <input type="url" id="ed-map-link" value="${escapeAttr(weddingData.venue.mapsDirectUrl)}" />
-              </label>
-            </div>
-          </div>
-
-          <div class="editor-section">
-            <h4>💳 គណនី ABA KHQR</h4>
-            <div class="ed-grid">
-              <label>
-                <span>ឈ្មោះម្ចាស់គណនី</span>
-                <input type="text" id="ed-acc-name" value="${escapeAttr(weddingData.gift.accounts[0].name)}" />
-              </label>
-              <label>
-                <span>លេខគណនី KHR (៛)</span>
-                <input type="text" id="ed-khr" value="${escapeAttr(weddingData.gift.accounts[0].khrAccount)}" />
-              </label>
-              <label>
-                <span>លេខគណនី USD ($)</span>
-                <input type="text" id="ed-usd" value="${escapeAttr(weddingData.gift.accounts[0].usdAccount)}" />
               </label>
             </div>
           </div>
@@ -913,19 +855,12 @@ function setupEditorModal() {
       weddingData.venue.mapsDirectUrl = mapLinkVal;
     }
 
-    weddingData.gift.accounts[0].name = document.getElementById("ed-acc-name").value;
-    weddingData.gift.accounts[0].khrAccount = document.getElementById("ed-khr").value;
-    weddingData.gift.accounts[0].usdAccount = document.getElementById("ed-usd").value;
-
     // Update photos
     weddingData.photos = weddingData.photos || {};
     PHOTO_SLOTS.forEach((slot) => {
       const val = document.getElementById(`ed-photo-url-${slot.key}`)?.value.trim();
       if (val) weddingData.photos[slot.key] = val;
     });
-    if (weddingData.photos.qrCode && weddingData.gift?.accounts?.[0]) {
-      weddingData.gift.accounts[0].qrImage = weddingData.photos.qrCode;
-    }
 
     // Save draft & refresh views
     saveDraftToStorage();
