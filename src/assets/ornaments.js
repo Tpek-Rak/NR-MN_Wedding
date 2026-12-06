@@ -688,10 +688,8 @@ export const generatePouredEdgePath = (cx, cy, radius, seed = 3) => {
   return d + "Z";
 };
 
-// Wax seal with specular lighting & debossed crest
+// Wax seal with specular lighting & custom couple monogram logo
 export const renderWaxSeal = () => {
-  const [cw, ch] = ORN.medallion.wh;
-  const scale = 66 / cw;
   return `
     <svg viewBox="0 0 140 140" aria-hidden="true" class="wax-svg">
       <defs>
@@ -699,6 +697,11 @@ export const renderWaxSeal = () => {
           <stop offset="0" stop-color="#f5df9b"/>
           <stop offset="45%" stop-color="#b98c35"/>
           <stop offset="100%" stop-color="#644410"/>
+        </radialGradient>
+        <radialGradient id="wax-inner-grad" cx="42%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#4e3711"/>
+          <stop offset="65%" stop-color="#2e1f08"/>
+          <stop offset="100%" stop-color="#1e1404"/>
         </radialGradient>
         <filter id="wax-lit" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur"/>
@@ -708,18 +711,8 @@ export const renderWaxSeal = () => {
           <feComposite in="spec" in2="SourceAlpha" operator="in" result="specAlpha"/>
           <feComposite in="SourceGraphic" in2="specAlpha" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0"/>
         </filter>
-        <filter id="wax-press" x="-30%" y="-30%" width="160%" height="160%">
-          <feOffset dx="-1.2" dy="-1.2" in="SourceAlpha" result="hi"/>
-          <feFlood flood-color="#3b2706" flood-opacity="0.8"/>
-          <feComposite in2="hi" operator="in" result="dark"/>
-          <feOffset dx="1.2" dy="1.4" in="SourceAlpha" result="lo"/>
-          <feFlood flood-color="#fff3cf" flood-opacity="0.75"/>
-          <feComposite in2="lo" operator="in" result="light"/>
-          <feMerge>
-            <feMergeNode in="light"/>
-            <feMergeNode in="dark"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
+        <filter id="seal-logo-glow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="1" stdDeviation="0.9" flood-color="#000" flood-opacity="0.75"/>
         </filter>
       </defs>
       <!-- Drop shadow -->
@@ -727,17 +720,13 @@ export const renderWaxSeal = () => {
       <!-- Poured wax body -->
       <g filter="url(#wax-lit)">
         <path d="${generatePouredEdgePath(70, 70, 60, 5)}" fill="url(#wax-grad)"/>
-        <circle cx="70" cy="70" r="44" fill="#a97d2c"/>
       </g>
-      <!-- Inner rim & beaded ring -->
-      <circle cx="70" cy="70" r="44" fill="none" stroke="#5e400f" stroke-opacity="0.6" stroke-width="1.4"/>
-      <circle cx="70" cy="70" r="39" fill="none" stroke="#f3dc9c" stroke-opacity="0.4" stroke-width="0.8" stroke-dasharray="1.6 3"/>
-      <!-- Debossed medallion crest -->
-      <g filter="url(#wax-press)" transform="translate(70 70)">
-        <g transform="translate(-33 ${-(ch * scale) / 2}) scale(${scale})">
-          ${ORN.medallion.g}
-        </g>
-      </g>
+      <!-- Deep antique medallion center & beaded ring -->
+      <circle cx="70" cy="70" r="44" fill="url(#wax-inner-grad)"/>
+      <circle cx="70" cy="70" r="44" fill="none" stroke="#5e400f" stroke-opacity="0.85" stroke-width="1.6"/>
+      <circle cx="70" cy="70" r="40" fill="none" stroke="#f3dc9c" stroke-opacity="0.5" stroke-width="0.9" stroke-dasharray="1.6 3"/>
+      <!-- Custom Wedding Monogram Logo -->
+      <image href="/img/nr-seal-logo.png" x="38" y="36" width="64" height="64" preserveAspectRatio="xMidYMid meet" filter="url(#seal-logo-glow)" />
     </svg>
   `;
 };

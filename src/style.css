@@ -651,9 +651,9 @@ body.is-locked {
 
 .e2__flap-logo {
   position: absolute;
-  top: 7%;
-  left: 26%;
-  right: 26%;
+  top: -15%;
+  left: 28%;
+  right: 28%;
 }
 
 .e2__flap-logo .lk-name {

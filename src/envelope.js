@@ -69,7 +69,7 @@ export const createEnvelope = (mountEl, weddingData, onOpenCallback) => {
             </svg>
             <div class="e2__flap-border">${renderFlapBorder()}</div>
             <div class="e2__flap-logo">
-              ${renderNameLockup(groomShort, brideShort, "lk-env", true)}
+              ${renderNameLockup(groomShort, brideShort, "lk-env", false)}
             </div>
           </div>
           <div class="e2__flap-back">
