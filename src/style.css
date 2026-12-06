@@ -69,7 +69,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle Khmer Kbach Damask Background Layer */
+/* Khmer Kbach Damask Background Layer */
 body::before {
   content: "";
   position: fixed;
@@ -79,7 +79,6 @@ body::before {
   background-image: url(/tex/bg-kbach.webp);
   background-repeat: repeat;
   background-size: 380px auto;
-  opacity: 0.16;
 }
 
 main,
@@ -991,7 +990,7 @@ body.is-locked {
   display: inline-block;
   font-family: var(--f-moul);
   font-size: 0.88rem;
-  color: var(--foil);
+  color: #6b4c14;
   margin-bottom: 0.4rem;
   letter-spacing: 0.05em;
 }
@@ -999,8 +998,13 @@ body.is-locked {
 .display {
   font-family: var(--f-moul);
   font-size: clamp(1.35rem, 4.2vw, 1.95rem);
-  color: var(--foil-hi);
+  color: #3a290b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   line-height: 1.85;
+}
+
+.chapter__head .kbach-divider {
+  fill: url(#g-foil-dark);
 }
 
 /* Paper Card Box */
@@ -1141,8 +1145,18 @@ body.is-locked {
   overflow: hidden;
   padding: 3rem 1.5rem;
   border-radius: 16px;
-  background: rgba(27, 31, 13, 0.7);
-  border: 1px solid rgba(217, 177, 90, 0.35);
+  background: rgba(27, 31, 13, 0.9);
+  border: 1px solid rgba(217, 177, 90, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.countdown-wrap .kicker {
+  color: var(--foil);
+}
+
+.countdown-wrap .display {
+  color: var(--foil-hi);
+  text-shadow: none;
 }
 
 .marquee-bg {
@@ -1254,7 +1268,7 @@ body.is-locked {
   bottom: 0;
   left: 14px;
   width: 2px;
-  background: rgba(217, 177, 90, 0.25);
+  background: rgba(125, 84, 21, 0.35);
 }
 
 .programme-thread-fill {
@@ -1288,11 +1302,12 @@ body.is-locked {
 }
 
 .programme-content {
-  background: rgba(35, 40, 18, 0.6);
-  border: 1px solid rgba(217, 177, 90, 0.3);
+  background: rgba(28, 33, 14, 0.88);
+  border: 1px solid rgba(217, 177, 90, 0.4);
   border-radius: 10px;
   padding: 1rem 1.4rem;
   backdrop-filter: blur(4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
 .programme-time {
@@ -1315,11 +1330,12 @@ body.is-locked {
 }
 
 .story-card {
-  background: rgba(27, 31, 13, 0.7);
-  border: 1px solid rgba(217, 177, 90, 0.35);
+  background: rgba(27, 31, 13, 0.88);
+  border: 1px solid rgba(217, 177, 90, 0.45);
   border-radius: 12px;
   padding: 1.6rem;
   text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
 }
 
 .story-date {
@@ -1578,14 +1594,16 @@ body.is-locked {
   text-align: center;
   padding: 3rem 1rem 4rem;
   font-size: 0.85rem;
-  color: rgba(255, 241, 198, 0.6);
-  border-top: 1px solid rgba(217, 177, 90, 0.15);
+  color: #3f3522;
+  border-top: 1px solid rgba(125, 84, 21, 0.25);
 }
 
-.site-footer a {
-  color: var(--foil);
+.site-footer a,
+.footer-admin-links a,
+.footer-admin-links button {
+  color: #7d5415 !important;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .site-footer a:hover {
