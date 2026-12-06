@@ -503,8 +503,8 @@ function syncWeddingDataToDOM() {
   const gm = weddingData.families.groom.mother.km;
   const bf = weddingData.families.bride.father.km;
   const bm = weddingData.families.bride.mother.km;
-  const groomParentsHtml = `${gf}<br />និង${gm}`;
-  const brideParentsHtml = `${bf}<br />និង${bm}`;
+  const groomParentsHtml = `${gf}<br />${gm}`;
+  const brideParentsHtml = `${bf}<br />${bm}`;
 
   const wgp = document.getElementById("words-groom-parents");
   const wbp = document.getElementById("words-bride-parents");
