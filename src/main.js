@@ -9,7 +9,7 @@ import { setMusicActive, getMusicActive, playWaterDropSound } from "./audio.js";
 
 let currentLang = "km";
 let lenis = null;
-const DRAFT_STORAGE_KEY = "khmer_wedding_live_draft_v2";
+const DRAFT_STORAGE_KEY = "khmer_wedding_live_draft_v3";
 const defaultWeddingData = JSON.parse(JSON.stringify(weddingData));
 
 function loadSavedDraft() {
@@ -462,30 +462,24 @@ function syncWeddingDataToDOM() {
   const gateMobSrc = document.getElementById("gate-bg-mobile-src");
   const gateDeskImg = document.getElementById("gate-bg-desktop-img");
   if (gateMobSrc) {
-    const mob = photos.gateBgMobile || "/img/gate-m-1280.webp";
-    gateMobSrc.srcset = mob === "/img/gate-m-1280.webp"
-      ? "/img/gate-m-640.webp 640w, /img/gate-m-1280.webp 1280w"
-      : mob;
+    gateMobSrc.srcset = photos.gateBgMobile || "/img/nr-gate-mobile.webp";
   }
   if (gateDeskImg) {
-    const desk = photos.gateBgDesktop || "/img/cozy-1280.webp";
+    const desk = photos.gateBgDesktop || "/img/nr-gate-desktop.webp";
     gateDeskImg.src = desk;
-    gateDeskImg.srcset = desk === "/img/cozy-1280.webp" ? "/img/cozy-1280.webp 1280w" : desk;
+    gateDeskImg.srcset = desk;
   }
 
   // Cover Background (if already mounted)
   const coverMobSrc = document.getElementById("cover-bg-mobile-src");
   const coverDeskImg = document.getElementById("cover-bg-desktop-img");
   if (coverMobSrc) {
-    const mob = photos.coverBgMobile || "/img/hero-m-1280.webp";
-    coverMobSrc.srcset = mob === "/img/hero-m-1280.webp"
-      ? "/img/hero-m-640.webp 640w, /img/hero-m-1280.webp 1280w"
-      : mob;
+    coverMobSrc.srcset = photos.coverBgMobile || "/img/nr-cover-mobile.webp";
   }
   if (coverDeskImg) {
-    const desk = photos.coverBgDesktop || "/img/hero-1280.webp";
+    const desk = photos.coverBgDesktop || "/img/nr-cover-desktop.webp";
     coverDeskImg.src = desk;
-    coverDeskImg.srcset = desk === "/img/hero-1280.webp" ? "/img/hero-1280.webp 1280w" : desk;
+    coverDeskImg.srcset = desk;
   }
 
   // Chapter Photos

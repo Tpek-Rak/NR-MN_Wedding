@@ -9,14 +9,10 @@ export const renderCover = (containerEl, weddingData) => {
   const groomEn = weddingData.couple.groom.en;
   const brideEn = weddingData.couple.bride.en;
 
-  const coverDesktop = weddingData.photos?.coverBgDesktop || "/img/hero-1280.webp";
-  const coverMobile = weddingData.photos?.coverBgMobile || "/img/hero-m-1280.webp";
-  const mobileSrcset = coverMobile === "/img/hero-m-1280.webp"
-    ? "/img/hero-m-640.webp 640w, /img/hero-m-1280.webp 1280w"
-    : coverMobile;
-  const desktopSrcset = coverDesktop === "/img/hero-1280.webp"
-    ? "/img/hero-1280.webp 1280w"
-    : coverDesktop;
+  const coverDesktop = weddingData.photos?.coverBgDesktop || "/img/nr-cover-desktop.webp";
+  const coverMobile = weddingData.photos?.coverBgMobile || "/img/nr-cover-mobile.webp";
+  const mobileSrcset = coverMobile;
+  const desktopSrcset = coverDesktop;
 
   containerEl.innerHTML = `
     <!-- Full-screen Hero Cover Merged -->

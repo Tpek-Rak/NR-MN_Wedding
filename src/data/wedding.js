@@ -129,14 +129,14 @@ export const weddingData = {
     }
   ],
   photos: {
-    gateBgDesktop: "/img/cozy-1280.webp",
-    gateBgMobile: "/img/gate-m-1280.webp",
-    coverBgDesktop: "/img/hero-1280.webp",
-    coverBgMobile: "/img/hero-m-1280.webp",
-    wordsArch: "/img/cozy-640.webp",
-    groom: "/img/groom-640.webp",
-    bride: "/img/bride-640.webp",
-    pond: "/img/pond-1280.webp"
+    gateBgDesktop: "/img/nr-gate-desktop.webp",
+    gateBgMobile: "/img/nr-gate-mobile.webp",
+    coverBgDesktop: "/img/nr-cover-desktop.webp",
+    coverBgMobile: "/img/nr-cover-mobile.webp",
+    wordsArch: "/img/nr-words-arch.webp",
+    groom: "/img/nr-groom.webp",
+    bride: "/img/nr-bride.webp",
+    pond: "/img/nr-pond.webp"
   },
   music: "/audio/music.mp3"
 };
