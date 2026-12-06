@@ -726,7 +726,7 @@ export const renderWaxSeal = () => {
       <circle cx="70" cy="70" r="44" fill="none" stroke="#5e400f" stroke-opacity="0.85" stroke-width="1.6"/>
       <circle cx="70" cy="70" r="40" fill="none" stroke="#f3dc9c" stroke-opacity="0.5" stroke-width="0.9" stroke-dasharray="1.6 3"/>
       <!-- Custom Wedding Monogram Logo -->
-      <image href="/img/nr-seal-logo.png" x="38" y="36" width="64" height="64" preserveAspectRatio="xMidYMid meet" filter="url(#seal-logo-glow)" />
+      <image href="/img/nr-seal-logo.png" x="37" y="37" width="66" height="66" preserveAspectRatio="xMidYMid meet" filter="url(#seal-logo-glow)" />
     </svg>
   `;
 };
